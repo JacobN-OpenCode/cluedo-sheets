@@ -88,7 +88,8 @@ body {
 .nav-btn:active { transform: scale(.96); }
 .nav-btn:focus-visible { outline: 2px solid #ffb866; outline-offset: 2px; }
 .nav-btn.armed { background: #6b260f; border-color: #ff7a1a; color: #fff1de; }
-.chevron { font-size: 17px; line-height: 0; margin-top: -2px; }
+.nav-btn:disabled { opacity: .38; cursor: default; pointer-events: none; }
+.undo-ico { font-size: 16px; line-height: 1; margin-top: -1px; }
 .status {
   font-size: 10px;
   letter-spacing: .12em;
@@ -360,7 +361,7 @@ h1 {
 <body>
 <div class="stage">
   <nav class="topbar" aria-label="Navigation">
-    <button id="back" class="nav-btn" type="button" aria-label="Go back"><span class="chevron" aria-hidden="true">‹</span> Back</button>
+    <button id="undo" class="nav-btn" type="button" aria-label="Undo last action" disabled><span class="undo-ico" aria-hidden="true">↶</span> Undo</button>
     <span id="status" class="status" role="status" aria-live="polite">Saved on this device</span>
     <button id="reset" class="nav-btn" type="button" aria-label="Clear all crosses">Clear</button>
   </nav>
@@ -425,29 +426,43 @@ h1 {
 (function () {
   'use strict';
   var KEY = 'cluedo-sheets.v1';
+  var HIST_KEY = 'cluedo-sheets.history';
+  var MAX_HISTORY = 50;
   var GROUPS = ['suspects', 'weapons', 'rooms'];
   var items = Array.prototype.slice.call(document.querySelectorAll('.item'));
   var statusEl = document.getElementById('status');
   var resetBtn = document.getElementById('reset');
+  var undoBtn = document.getElementById('undo');
   var flashTimer;
 
   function blank() {
     return { suspects: [], weapons: [], rooms: [] };
   }
 
+  function cloneState(s) {
+    return {
+      suspects: s.suspects.slice(),
+      weapons: s.weapons.slice(),
+      rooms: s.rooms.slice()
+    };
+  }
+
+  function cleanState(parsed) {
+    var out = blank();
+    if (parsed && typeof parsed === 'object') {
+      GROUPS.forEach(function (g) {
+        if (Array.isArray(parsed[g])) {
+          out[g] = parsed[g].filter(function (x) { return typeof x === 'string'; });
+        }
+      });
+    }
+    return out;
+  }
+
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        var out = blank();
-        GROUPS.forEach(function (g) {
-          if (Array.isArray(parsed[g])) {
-            out[g] = parsed[g].filter(function (x) { return typeof x === 'string'; });
-          }
-        });
-        return out;
-      }
+      if (raw) return cleanState(JSON.parse(raw));
       // Carry over crosses from the earlier multi-game version, if any.
       var legacy = localStorage.getItem('cluedoSheetsCurrent');
       if (legacy) {
@@ -464,7 +479,26 @@ h1 {
     return blank();
   }
 
+  function loadHistory() {
+    try {
+      var raw = localStorage.getItem(HIST_KEY);
+      if (!raw) return [];
+      var list = JSON.parse(raw);
+      if (!Array.isArray(list)) return [];
+      return list.slice(-MAX_HISTORY).filter(function (h) {
+        return h && h.state && typeof h.label === 'string';
+      }).map(function (h) {
+        return { state: cleanState(h.state), label: h.label };
+      });
+    } catch (e) { return []; }
+  }
+
   var data = load();
+  var history = loadHistory();
+
+  function persistHistory() {
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(history)); } catch (e) { /* ignore */ }
+  }
 
   function flash(msg) {
     statusEl.textContent = msg;
@@ -473,7 +507,7 @@ h1 {
     flashTimer = setTimeout(function () {
       statusEl.textContent = 'Saved on this device';
       statusEl.classList.remove('flash');
-    }, 1100);
+    }, 1400);
   }
 
   function save() {
@@ -483,6 +517,28 @@ h1 {
     } catch (e) {
       statusEl.textContent = 'Storage unavailable';
     }
+  }
+
+  function updateUndoBtn() {
+    undoBtn.disabled = history.length === 0;
+  }
+
+  function remember(label) {
+    history.push({ state: cloneState(data), label: label });
+    if (history.length > MAX_HISTORY) history = history.slice(-MAX_HISTORY);
+    persistHistory();
+    updateUndoBtn();
+  }
+
+  function undo() {
+    if (!history.length) return;
+    var last = history.pop();
+    data = cleanState(last.state);
+    persistHistory();
+    updateUndoBtn();
+    render();
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
+    flash(last.label ? 'Undone: ' + last.label : 'Undone');
   }
 
   function render() {
@@ -504,11 +560,21 @@ h1 {
       var g = el.dataset.group;
       var k = el.dataset.key;
       var i = data[g].indexOf(k);
+      remember(k);
       if (i === -1) data[g].push(k);
       else data[g].splice(i, 1);
       render();
       save();
     });
+  });
+
+  undoBtn.addEventListener('click', undo);
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && (e.key === 'z' || e.key === 'Z')) {
+      e.preventDefault();
+      undo();
+    }
   });
 
   var armed = false;
@@ -528,23 +594,16 @@ h1 {
       return;
     }
     disarm();
+    remember('clear sheet');
     data = blank();
     render();
     save();
-    flash('Cleared');
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') disarm();
   });
 
-  document.getElementById('back').addEventListener('click', function () {
-    if (document.referrer && /(navaratne\.uk|github\.io)/.test(document.referrer) && history.length > 1) {
-      history.back();
-    } else {
-      location.href = 'https://navaratne.uk';
-    }
-  });
-
+  updateUndoBtn();
   render();
 })();
 </script>
