@@ -217,21 +217,31 @@ h1 {
   display: flex;
   flex-direction: column;
 }
-.col li { flex: 1 1 0; min-height: 0; display: flex; container-type: inline-size; }
+.col li {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  container-type: inline-size;
+  border-bottom: 1px dashed rgba(90, 42, 8, .2);
+  transition: background .15s ease;
+}
+.col li:last-child { border-bottom-color: transparent; }
+.col li.starred { background: linear-gradient(90deg, rgba(255, 242, 205, 0) 10%, rgba(255, 242, 205, .3) 100%); }
 .item {
   appearance: none;
   flex: 1 1 auto;
-  width: 100%;
+  width: auto;
+  min-width: 0;
   min-height: 0;
   display: flex;
   align-items: center;
   gap: .3em;
   background: none;
   border: 0;
-  border-bottom: 1px dashed rgba(90, 42, 8, .2);
   padding: 0 2px;
   color: var(--ink);
-  font: 400 clamp(10px, 9.6cqw, 24px)/1.1 var(--mono);
+  font: 400 clamp(9.5px, 9cqw, 23px)/1.1 var(--mono);
   letter-spacing: -.03em;
   text-align: left;
   cursor: pointer;
@@ -240,10 +250,44 @@ h1 {
   user-select: none;
   transition: background .1s ease, color .15s ease;
 }
-.col li:last-child .item { border-bottom-color: transparent; }
 .item:hover { background: rgba(90, 42, 8, .07); }
 .item:active { background: rgba(90, 42, 8, .14); }
 .item:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 3px; }
+.star {
+  appearance: none;
+  flex: 0 0 auto;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  width: 1.4em;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font: 400 clamp(9.5px, 9cqw, 23px)/1 var(--mono);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.star svg { width: .82em; height: .82em; display: block; overflow: visible; }
+.star svg path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.1;
+  stroke-linejoin: round;
+  opacity: .4;
+  transition: opacity .15s ease, fill .15s ease;
+}
+.star:hover svg path { opacity: .78; }
+.star[aria-pressed="true"] svg path { fill: var(--ink); opacity: 1; }
+.star[aria-pressed="true"] svg { animation: starPop .18s ease-out; }
+.star:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 3px; }
+@keyframes starPop {
+  0% { transform: scale(.6) rotate(-18deg); }
+  70% { transform: scale(1.18) rotate(6deg); }
+  100% { transform: scale(1) rotate(0); }
+}
 .box {
   width: 1.15em;
   height: 1.15em;
@@ -379,24 +423,24 @@ h1 {
           <section class="col" data-group="suspects" aria-labelledby="h-suspects">
             <h2 id="h-suspects">Suspects <span class="left" aria-label="remaining"></span></h2>
             <ul>
-              <li><button class="item" type="button" data-group="suspects" data-key="Col. Mustard" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Col. Mustard</span></button></li>
-              <li><button class="item" type="button" data-group="suspects" data-key="Prof. Plum" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Prof. Plum</span></button></li>
-              <li><button class="item" type="button" data-group="suspects" data-key="Rev. Green" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Rev. Green</span></button></li>
-              <li><button class="item" type="button" data-group="suspects" data-key="Mrs. Peacock" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Mrs. Peacock</span></button></li>
-              <li><button class="item" type="button" data-group="suspects" data-key="Miss Scarlett" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Miss Scarlett</span></button></li>
-              <li><button class="item" type="button" data-group="suspects" data-key="Mrs. White" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Mrs. White</span></button></li>
+              <li><button class="item" type="button" data-group="suspects" data-key="Col. Mustard" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Col. Mustard</span></button><button class="star" type="button" data-star="Col. Mustard" aria-label="Star Col. Mustard" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+              <li><button class="item" type="button" data-group="suspects" data-key="Prof. Plum" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Prof. Plum</span></button><button class="star" type="button" data-star="Prof. Plum" aria-label="Star Prof. Plum" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+              <li><button class="item" type="button" data-group="suspects" data-key="Rev. Green" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Rev. Green</span></button><button class="star" type="button" data-star="Rev. Green" aria-label="Star Rev. Green" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+              <li><button class="item" type="button" data-group="suspects" data-key="Mrs. Peacock" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Mrs. Peacock</span></button><button class="star" type="button" data-star="Mrs. Peacock" aria-label="Star Mrs. Peacock" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+              <li><button class="item" type="button" data-group="suspects" data-key="Miss Scarlett" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Miss Scarlett</span></button><button class="star" type="button" data-star="Miss Scarlett" aria-label="Star Miss Scarlett" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+              <li><button class="item" type="button" data-group="suspects" data-key="Mrs. White" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Mrs. White</span></button><button class="star" type="button" data-star="Mrs. White" aria-label="Star Mrs. White" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
             </ul>
           </section>
 
           <section class="col" data-group="weapons" aria-labelledby="h-weapons">
             <h2 id="h-weapons">Weapons <span class="left" aria-label="remaining"></span></h2>
             <ul>
-              <li><button class="item" type="button" data-group="weapons" data-key="Dagger" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Dagger</span></button></li>
-              <li><button class="item" type="button" data-group="weapons" data-key="Candlestick" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Candlestick</span></button></li>
-              <li><button class="item" type="button" data-group="weapons" data-key="Revolver" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Revolver</span></button></li>
-              <li><button class="item" type="button" data-group="weapons" data-key="Rope" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Rope</span></button></li>
-              <li><button class="item" type="button" data-group="weapons" data-key="Lead Piping" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Lead Piping</span></button></li>
-              <li><button class="item" type="button" data-group="weapons" data-key="Spanner" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Spanner</span></button></li>
+              <li><button class="item" type="button" data-group="weapons" data-key="Dagger" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Dagger</span></button><button class="star" type="button" data-star="Dagger" aria-label="Star Dagger" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+              <li><button class="item" type="button" data-group="weapons" data-key="Candlestick" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Candlestick</span></button><button class="star" type="button" data-star="Candlestick" aria-label="Star Candlestick" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+              <li><button class="item" type="button" data-group="weapons" data-key="Revolver" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Revolver</span></button><button class="star" type="button" data-star="Revolver" aria-label="Star Revolver" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+              <li><button class="item" type="button" data-group="weapons" data-key="Rope" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Rope</span></button><button class="star" type="button" data-star="Rope" aria-label="Star Rope" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+              <li><button class="item" type="button" data-group="weapons" data-key="Lead Piping" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Lead Piping</span></button><button class="star" type="button" data-star="Lead Piping" aria-label="Star Lead Piping" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+              <li><button class="item" type="button" data-group="weapons" data-key="Spanner" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Spanner</span></button><button class="star" type="button" data-star="Spanner" aria-label="Star Spanner" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
             </ul>
           </section>
         </div>
@@ -404,15 +448,15 @@ h1 {
         <section class="col rooms" data-group="rooms" aria-labelledby="h-rooms">
           <h2 id="h-rooms">Rooms <span class="left" aria-label="remaining"></span></h2>
           <ul>
-            <li><button class="item" type="button" data-group="rooms" data-key="Hall" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Hall</span></button></li>
-            <li><button class="item" type="button" data-group="rooms" data-key="Lounge" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Lounge</span></button></li>
-            <li><button class="item" type="button" data-group="rooms" data-key="Dining Room" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Dining Room</span></button></li>
-            <li><button class="item" type="button" data-group="rooms" data-key="Kitchen" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Kitchen</span></button></li>
-            <li><button class="item" type="button" data-group="rooms" data-key="Ball Room" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Ball Room</span></button></li>
-            <li><button class="item" type="button" data-group="rooms" data-key="Conservatory" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Conservatory</span></button></li>
-            <li><button class="item" type="button" data-group="rooms" data-key="Billiard Room" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Billiard Room</span></button></li>
-            <li><button class="item" type="button" data-group="rooms" data-key="Library" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Library</span></button></li>
-            <li><button class="item" type="button" data-group="rooms" data-key="Study" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Study</span></button></li>
+            <li><button class="item" type="button" data-group="rooms" data-key="Hall" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Hall</span></button><button class="star" type="button" data-star="Hall" aria-label="Star Hall" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+            <li><button class="item" type="button" data-group="rooms" data-key="Lounge" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Lounge</span></button><button class="star" type="button" data-star="Lounge" aria-label="Star Lounge" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+            <li><button class="item" type="button" data-group="rooms" data-key="Dining Room" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Dining Room</span></button><button class="star" type="button" data-star="Dining Room" aria-label="Star Dining Room" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+            <li><button class="item" type="button" data-group="rooms" data-key="Kitchen" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Kitchen</span></button><button class="star" type="button" data-star="Kitchen" aria-label="Star Kitchen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+            <li><button class="item" type="button" data-group="rooms" data-key="Ball Room" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Ball Room</span></button><button class="star" type="button" data-star="Ball Room" aria-label="Star Ball Room" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+            <li><button class="item" type="button" data-group="rooms" data-key="Conservatory" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Conservatory</span></button><button class="star" type="button" data-star="Conservatory" aria-label="Star Conservatory" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+            <li><button class="item" type="button" data-group="rooms" data-key="Billiard Room" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Billiard Room</span></button><button class="star" type="button" data-star="Billiard Room" aria-label="Star Billiard Room" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+            <li><button class="item" type="button" data-group="rooms" data-key="Library" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Library</span></button><button class="star" type="button" data-star="Library" aria-label="Star Library" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
+            <li><button class="item" type="button" data-group="rooms" data-key="Study" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="name">Study</span></button><button class="star" type="button" data-star="Study" aria-label="Star Study" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button></li>
           </ul>
         </section>
       </div>
@@ -430,31 +474,34 @@ h1 {
   var MAX_HISTORY = 50;
   var GROUPS = ['suspects', 'weapons', 'rooms'];
   var items = Array.prototype.slice.call(document.querySelectorAll('.item'));
+  var stars = Array.prototype.slice.call(document.querySelectorAll('.star'));
   var statusEl = document.getElementById('status');
   var resetBtn = document.getElementById('reset');
   var undoBtn = document.getElementById('undo');
   var flashTimer;
 
   function blank() {
-    return { suspects: [], weapons: [], rooms: [] };
+    return { suspects: [], weapons: [], rooms: [], stars: [] };
+  }
+
+  function cleanList(a) {
+    return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }) : [];
   }
 
   function cloneState(s) {
     return {
       suspects: s.suspects.slice(),
       weapons: s.weapons.slice(),
-      rooms: s.rooms.slice()
+      rooms: s.rooms.slice(),
+      stars: s.stars.slice()
     };
   }
 
   function cleanState(parsed) {
     var out = blank();
     if (parsed && typeof parsed === 'object') {
-      GROUPS.forEach(function (g) {
-        if (Array.isArray(parsed[g])) {
-          out[g] = parsed[g].filter(function (x) { return typeof x === 'string'; });
-        }
-      });
+      GROUPS.forEach(function (g) { out[g] = cleanList(parsed[g]); });
+      out.stars = cleanList(parsed.stars);
     }
     return out;
   }
@@ -473,6 +520,7 @@ h1 {
             carried[g] = Object.keys(old[g]).filter(function (k) { return old[g][k]; });
           }
         });
+        if (old && Array.isArray(old.stars)) carried.stars = old.stars.slice();
         return carried;
       }
     } catch (e) { /* storage unavailable */ }
@@ -553,6 +601,13 @@ h1 {
       var badge = document.querySelector('.col[data-group="' + g + '"] .left');
       if (badge) badge.textContent = left;
     });
+    stars.forEach(function (el) {
+      var k = el.dataset.star;
+      var on = data.stars.indexOf(k) !== -1;
+      el.setAttribute('aria-pressed', String(on));
+      el.setAttribute('aria-label', (on ? 'Unstar ' : 'Star ') + k);
+      if (el.parentElement) el.parentElement.classList.toggle('starred', on);
+    });
   }
 
   items.forEach(function (el) {
@@ -563,6 +618,18 @@ h1 {
       remember(k);
       if (i === -1) data[g].push(k);
       else data[g].splice(i, 1);
+      render();
+      save();
+    });
+  });
+
+  stars.forEach(function (el) {
+    el.addEventListener('click', function () {
+      var k = el.dataset.star;
+      var i = data.stars.indexOf(k);
+      remember((i === -1 ? 'Star ' : 'Unstar ') + k);
+      if (i === -1) data.stars.push(k);
+      else data.stars.splice(i, 1);
       render();
       save();
     });
